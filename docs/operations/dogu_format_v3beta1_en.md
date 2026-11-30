@@ -60,6 +60,7 @@ spec:
     allowNamespaceSwitch: false
     forceUpgrade: false
   skipSchemaValidation: false
+  protectSARE: false
 ```
 
 ## Name
@@ -455,6 +456,14 @@ upgradeConfig:
 * Data type: boolean
 * Content: SkipSchemaValidation indicates whether the dogu's schema validation should be skipped.
 * Example: `"skipSchemaValidation": true`
+
+## ProtectSARE
+
+* Optional
+* Datentyp: boolean
+* Content: ProtectSARE indicates that a dogu's ServiceAccountRequests are annotated with `helm.sh/resource-policy: keep`,
+  to not delete them when the dogu is deleted. This is used automatically for restoring a backup.
+* Beispiel: `"protectSARE": true`
 
 ## Status
 
