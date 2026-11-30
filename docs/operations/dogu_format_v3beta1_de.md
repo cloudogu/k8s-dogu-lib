@@ -61,6 +61,7 @@ spec:
     allowNamespaceSwitch: false
     forceUpgrade: false
   skipSchemaValidation: false
+  protectSARE: false
 ```
 
 ## Name
@@ -462,6 +463,15 @@ upgradeConfig:
 * Datentyp: boolean
 * Inhalt: SkipSchemaValidation gibt an, ob die Schema-Validierung des Dogus übersprungen werden soll.
 * Beispiel: `"skipSchemaValidation": true`
+
+## ProtectSARE
+
+* Optional
+* Datentyp: boolean
+* Inhalt: ProtectSARE gibt an, ob Dogu-ServiceAccountRequests mit der Annotation `helm.sh/resource-policy: keep`
+  versehen werden, damit sie beim Löschen des Dogus bestehen bleiben. Dies wird zum Beispiel automatisiert beim Restore
+  eines Backups genutzt.
+* Beispiel: `"protectSARE": true`
 
 ## Status
 
