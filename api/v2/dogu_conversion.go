@@ -27,7 +27,6 @@ const (
 	statusVolumesAnnotationKey        = "k8s.cloudogu.com/v3beta1-status-volumes"
 	mappedValuesAnnotationKey         = "k8s.cloudogu.com/v3beta1-mapped-values"
 	skipSchemaValidationAnnotationKey = "k8s.cloudogu.com/v3beta1-skipped-schema-validation"
-	protectSAREAnnotationKey          = "k8s.cloudogu.com/v3beta1-protect-sare"
 	doguNamespaceDelimiter            = "/"
 )
 
@@ -97,11 +96,6 @@ func (d *Dogu) ConvertTo(dstRaw conversion.Hub) error {
 		delete(dst.Annotations, skipSchemaValidationAnnotationKey)
 	}
 
-	if protectSARE, foundProtectSARE := d.Annotations[protectSAREAnnotationKey]; foundProtectSARE {
-		dst.Spec.ProtectSARE = protectSARE == "true"
-		delete(dst.Annotations, protectSAREAnnotationKey)
-	}
-
 	var err error
 	dst.Status, err = convertStatusToV3beta1(d.Status, d.Annotations, dst.Annotations)
 
@@ -165,9 +159,6 @@ func (d *Dogu) ConvertFrom(srcRaw conversion.Hub) error {
 	}
 	if src.Spec.SkipSchemaValidation {
 		d.Annotations[skipSchemaValidationAnnotationKey] = "true"
-	}
-	if src.Spec.ProtectSARE {
-		d.Annotations[protectSAREAnnotationKey] = "true"
 	}
 
 	var err error
