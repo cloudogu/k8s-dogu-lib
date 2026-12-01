@@ -22,9 +22,11 @@ func quantityPtr(s string) *resource.Quantity {
 
 func newFullV2TestDogu() *Dogu {
 	return &Dogu{
-		Name:        "postgresql",
-		Namespace:   "ecosystem",
-		Annotations: map[string]string{"custom.example.com/note": "unrelated annotation"},
+		ObjectMeta: metav1.ObjectMeta{
+			Name:        "postgresql",
+			Namespace:   "ecosystem",
+			Annotations: map[string]string{"custom.example.com/note": "unrelated annotation"},
+		},
 		Spec: DoguSpec{
 			Name:    "official/postgresql",
 			Version: "1.2.3-4",
@@ -126,7 +128,7 @@ func newTestConditions() []metav1.Condition {
 
 func newV3beta1TestDogu() *v3beta1.Dogu {
 	return &v3beta1.Dogu{
-		Name: "dogu", Namespace: "ecosystem",
+		ObjectMeta: metav1.ObjectMeta{Name: "dogu", Namespace: "ecosystem"},
 		Spec: v3beta1.DoguSpec{
 			Name:                 "postgresql",
 			DoguNamespace:        "official",
@@ -135,7 +137,6 @@ func newV3beta1TestDogu() *v3beta1.Dogu {
 			Values:               apiextensionsv1.JSON{Raw: []byte(`{"replicas":3}`)},
 			MappedValues:         map[string]string{"log-level": "info"},
 			SkipSchemaValidation: true,
-			ProtectSARE:          true,
 		},
 		Status: v3beta1.DoguStatus{
 			AppVersion:       "6.7",
@@ -177,7 +178,6 @@ func TestDogu_ConvertTo_ConvertFrom_V2NativeRoundTripIsLossless(t *testing.T) {
 	assert.NotContains(t, hub.Annotations, statusAppVersionAnnotationKey)
 	assert.NotContains(t, hub.Annotations, mappedValuesAnnotationKey)
 	assert.NotContains(t, hub.Annotations, skipSchemaValidationAnnotationKey)
-	assert.NotContains(t, hub.Annotations, protectSAREAnnotationKey)
 	assert.Equal(t, "unrelated annotation", hub.Annotations["custom.example.com/note"])
 
 	var result Dogu
@@ -199,14 +199,12 @@ func TestDogu_ConvertFrom_ConvertTo_V3RoundTripIsLossless(t *testing.T) {
 	require.Contains(t, v2View.Annotations, statusAppVersionAnnotationKey)
 	require.Contains(t, v2View.Annotations, mappedValuesAnnotationKey)
 	require.Contains(t, v2View.Annotations, skipSchemaValidationAnnotationKey)
-	require.Contains(t, v2View.Annotations, protectSAREAnnotationKey)
 	require.Contains(t, v2View.Annotations, statusVolumesAnnotationKey)
 	assert.Equal(t, string(v3beta1.DoguApiVersionV3), v2View.Annotations[doguApiVersionAnnotationKey])
 	assert.Equal(t, `{"replicas":3}`, v2View.Annotations[valuesAnnotationKey])
 	assert.Equal(t, "6.7", v2View.Annotations[statusAppVersionAnnotationKey])
 	assert.Equal(t, `{"log-level":"info"}`, v2View.Annotations[mappedValuesAnnotationKey])
 	assert.Equal(t, "true", v2View.Annotations[skipSchemaValidationAnnotationKey])
-	assert.Equal(t, "true", v2View.Annotations[protectSAREAnnotationKey])
 	assert.Equal(t, "official/postgresql", v2View.Spec.Name)
 	marshal, err := json.Marshal(hub.Status.VolumeStatus)
 	require.NoError(t, err)
@@ -221,7 +219,6 @@ func TestDogu_ConvertFrom_ConvertTo_V3RoundTripIsLossless(t *testing.T) {
 	assert.Equal(t, "official", restoredHub.Spec.DoguNamespace)
 	assert.Equal(t, "postgresql", restoredHub.Spec.Name)
 	assert.Equal(t, true, restoredHub.Spec.SkipSchemaValidation)
-	assert.Equal(t, true, restoredHub.Spec.ProtectSARE)
 	assert.Equal(t, hub.Status.VolumeStatus, restoredHub.Status.VolumeStatus)
 	assert.Equal(t, hub.Status.Conditions, restoredHub.Status.Conditions)
 	assert.NotContains(t, restoredHub.Annotations, doguApiVersionAnnotationKey)
@@ -229,7 +226,6 @@ func TestDogu_ConvertFrom_ConvertTo_V3RoundTripIsLossless(t *testing.T) {
 	assert.NotContains(t, restoredHub.Annotations, statusAppVersionAnnotationKey)
 	assert.NotContains(t, restoredHub.Annotations, mappedValuesAnnotationKey)
 	assert.NotContains(t, restoredHub.Annotations, skipSchemaValidationAnnotationKey)
-	assert.NotContains(t, restoredHub.Annotations, protectSAREAnnotationKey)
 	assert.NotContains(t, restoredHub.Annotations, statusVolumesAnnotationKey)
 }
 
@@ -248,10 +244,12 @@ func TestDogu_ConvertFrom_ConvertTo_ShouldNotConvertNilConditions(t *testing.T) 
 
 func TestDogu_ConvertTo_DoesNotMutateSourceAnnotationsMap(t *testing.T) {
 	src := &Dogu{
-		Annotations: map[string]string{
-			"custom.example.com/note":   "keep me",
-			doguApiVersionAnnotationKey: "v3",
-			valuesAnnotationKey:         `{"replicas":3}`,
+		ObjectMeta: metav1.ObjectMeta{
+			Annotations: map[string]string{
+				"custom.example.com/note":   "keep me",
+				doguApiVersionAnnotationKey: "v3",
+				valuesAnnotationKey:         `{"replicas":3}`,
+			},
 		},
 		Spec: DoguSpec{
 			Name: "official/postgresql",
@@ -274,7 +272,9 @@ func TestDogu_ConvertTo_DoesNotMutateSourceAnnotationsMap(t *testing.T) {
 
 func TestDogu_ConvertFrom_DoesNotAliasHubAnnotationsMap(t *testing.T) {
 	src := &v3beta1.Dogu{
-		Annotations: map[string]string{"custom.example.com/note": "keep me"},
+		ObjectMeta: metav1.ObjectMeta{
+			Annotations: map[string]string{"custom.example.com/note": "keep me"},
+		},
 		Spec: v3beta1.DoguSpec{
 			DoguApiVersion: v3beta1.DoguApiVersionV3,
 			Values:         apiextensionsv1.JSON{Raw: []byte("{}")},
@@ -308,7 +308,9 @@ func TestDogu_ConvertTo_ShouldReturnErrorOnInvalidName(t *testing.T) {
 
 func TestDogu_ConvertTo_ShouldReturnErrorOnInvalidDoguApiVersionAnnotation(t *testing.T) {
 	src := &Dogu{
-		Annotations: map[string]string{doguApiVersionAnnotationKey: "invalid"},
+		ObjectMeta: metav1.ObjectMeta{
+			Annotations: map[string]string{doguApiVersionAnnotationKey: "invalid"},
+		},
 		Spec: DoguSpec{
 			Name: "official/postgresql",
 		},
@@ -322,7 +324,9 @@ func TestDogu_ConvertTo_ShouldReturnErrorOnInvalidDoguApiVersionAnnotation(t *te
 
 func TestDogu_ConvertTo_ShouldReturnErrorOnInvalidValuesAnnotation(t *testing.T) {
 	src := &Dogu{
-		Annotations: map[string]string{valuesAnnotationKey: "no: json: string : here"},
+		ObjectMeta: metav1.ObjectMeta{
+			Annotations: map[string]string{valuesAnnotationKey: "no: json: string : here"},
+		},
 		Spec: DoguSpec{
 			Name: "official/postgresql",
 		},
@@ -336,7 +340,9 @@ func TestDogu_ConvertTo_ShouldReturnErrorOnInvalidValuesAnnotation(t *testing.T)
 
 func TestDogu_ConvertTo_ShouldReturnErrorOnInvalidMappedValuesAnnotation(t *testing.T) {
 	src := &Dogu{
-		Annotations: map[string]string{mappedValuesAnnotationKey: "no: string: string : here"},
+		ObjectMeta: metav1.ObjectMeta{
+			Annotations: map[string]string{mappedValuesAnnotationKey: "no: string: string : here"},
+		},
 		Spec: DoguSpec{
 			Name: "official/postgresql",
 		},
