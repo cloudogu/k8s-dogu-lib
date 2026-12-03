@@ -302,8 +302,11 @@ const (
 	ConditionSchemaValidationSkipped = "SchemaValidationSkipped"
 	ConditionExportModeActive        = "ExportModeActive"
 	// ConditionSuspended indicates when the dogu is suspended, with any of the following reasons:
-	// ReasonDoguStopped, ReasonReconciliationPaused, ReasonPVCResizeInProgress, otherwise it uses ReasonNotSuspended
+	// ReasonDoguStopped, ReasonReconciliationPaused, ReasonPVCResizeInProgress, ReasonUpgradeInProgress,
+	// otherwise it uses ReasonNotSuspended
 	ConditionSuspended = "Suspended"
+	// ConditionUpgradeValid tells whether the requested version change of a dogu is allowed.
+	ConditionUpgradeValid = "UpgradeValid"
 )
 
 // Reasons for the v3beta1 conditions.
@@ -314,7 +317,7 @@ const (
 //
 //goland:noinspection GoUnusedConst
 const (
-	// ReasonSucceeded is the positive reason for all conditions
+	// ReasonSucceeded is the positive reason for all conditions, unless a condition defines its own positive reasons.
 	ReasonSucceeded = "Succeeded"
 
 	// Reasons for ConditionReady that name the operation that is currently in progress and
@@ -355,7 +358,6 @@ const (
 	ReasonUnsupportedField      = "UnsupportedField"
 	ReasonVolumeShrink          = "VolumeShrink"
 	ReasonStorageClassImmutable = "StorageClassImmutable"
-	ReasonNoUpgradePath         = "NoUpgradePath"
 	ReasonExportModeOnInstall   = "ExportModeOnInstall"
 
 	// Reasons for ConditionChartAvailable.
@@ -376,6 +378,17 @@ const (
 	ReasonPVCResizeInProgress  = "PVCResizeInProgress"
 	ReasonDoguStopped          = "DoguStopped"
 	ReasonReconciliationPaused = "ReconciliationPaused"
+	ReasonUpgradeInProgress    = "UpgradeInProgress"
+
+	// Reasons for ConditionUpgradeValid.
+	ReasonUpgradeValid                 = "UpgradeValid"
+	ReasonUpgradeValidationSkipped     = "UpgradeValidationSkipped"
+	ReasonNoVersionChange              = "NoVersionChange"
+	ReasonDowngradeNotAllowed          = "DowngradeNotAllowed"
+	ReasonInvalidVersion               = "InvalidVersion"
+	ReasonNoUpgradePath                = "NoUpgradePath"
+	ReasonInvalidUpgradeDescriptor     = "InvalidUpgradeDescriptor"
+	ReasonUpgradeDescriptorUnavailable = "UpgradeDescriptorUnavailable"
 )
 
 // IsOperationInProgress returns true if the given reason of ConditionReady names an operation that is currently in progress.
