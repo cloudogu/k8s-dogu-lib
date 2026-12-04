@@ -209,6 +209,7 @@ func TestDogu_ConvertFrom_ConvertTo_V3RoundTripIsLossless(t *testing.T) {
 	marshal, err := json.Marshal(hub.Status.VolumeStatus)
 	require.NoError(t, err)
 	assert.Equal(t, string(marshal), v2View.Annotations[statusVolumesAnnotationKey])
+	assert.Equal(t, HealthStatus("available"), v2View.Status.Health)
 
 	var restoredHub v3beta1.Dogu
 	require.NoError(t, v2View.ConvertTo(&restoredHub))

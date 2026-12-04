@@ -331,7 +331,7 @@ func convertStatusFromV3beta1(s v3beta1.DoguStatus, annotations map[string]strin
 		RequeueTime:      s.RequeueTime,
 		RequeuePhase:     s.RequeuePhase,
 		StartedAt:        s.StartedAt,
-		Health:           HealthStatus(s.Health),
+		Health:           HealthStatus(s.GetHealth()),
 		InstalledVersion: s.InstalledVersion,
 		Stopped:          s.Stopped,
 		ExportMode:       s.ExportMode,
