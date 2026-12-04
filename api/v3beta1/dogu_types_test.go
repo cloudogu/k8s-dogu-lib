@@ -3,6 +3,7 @@ package v3beta1
 import (
 	"testing"
 
+	cescommons "github.com/cloudogu/ces-commons-lib/dogu"
 	"github.com/stretchr/testify/assert"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -105,5 +106,49 @@ func TestIsOperationInProgress(t *testing.T) {
 		t.Run(tt.reason, func(t *testing.T) {
 			assert.Equal(t, tt.want, IsOperationInProgress(tt.reason))
 		})
+	}
+}
+
+func TestDogu_IsV3(t *testing.T) {
+	t.Run("should return true for V3 dogu", func(t *testing.T) {
+		dogu := newDogu("dogu", "testing", DoguApiVersionV3)
+		assert.True(t, dogu.IsV3())
+	})
+	t.Run("should return false for V2 dogu", func(t *testing.T) {
+		dogu := newDogu("dogu", "testing", DoguApiVersionV2)
+		assert.False(t, dogu.IsV3())
+	})
+}
+
+func TestDogu_GetQualifiedName(t *testing.T) {
+	t.Run("should return qualified name for regular dogu", func(t *testing.T) {
+		dogu := newDogu("dogu", "testing", DoguApiVersionV3)
+		expectedName, _ := cescommons.NewQualifiedName("testing", "dogu")
+		qualifiedName, err := dogu.GetQualifiedName()
+		assert.NoError(t, err)
+		assert.Equal(t, expectedName, qualifiedName)
+	})
+	t.Run("should return error for dogu without namespace", func(t *testing.T) {
+		dogu := newDogu("dogu", "", DoguApiVersionV3)
+		_, err := dogu.GetQualifiedName()
+		assert.Error(t, err)
+	})
+	t.Run("should return error for dogu without name", func(t *testing.T) {
+		dogu := newDogu("", "namespace", DoguApiVersionV3)
+		_, err := dogu.GetQualifiedName()
+		assert.Error(t, err)
+	})
+}
+
+func newDogu(name, namespace string, apiVersion DoguApiVersion) Dogu {
+	return Dogu{
+		ObjectMeta: metav1.ObjectMeta{
+			Name: name,
+		},
+		Spec: DoguSpec{
+			Name:           name,
+			DoguNamespace:  namespace,
+			DoguApiVersion: apiVersion,
+		},
 	}
 }
