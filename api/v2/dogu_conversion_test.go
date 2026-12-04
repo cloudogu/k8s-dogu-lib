@@ -82,7 +82,7 @@ func newFullV2TestDogu() *Dogu {
 				{
 					Type:               ConditionReady,
 					Status:             metav1.ConditionTrue,
-					Reason:             "Ok",
+					Reason:             "ReconcileSuccess",
 					Message:            "fine",
 					LastTransitionTime: metav1.NewTime(time.Date(2024, 1, 2, 3, 4, 5, 0, time.UTC)),
 				},
