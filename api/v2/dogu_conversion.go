@@ -331,7 +331,7 @@ func convertStatusFromV3beta1(s v3beta1.DoguStatus, annotations map[string]strin
 		RequeueTime:      s.RequeueTime,
 		RequeuePhase:     s.RequeuePhase,
 		StartedAt:        s.StartedAt,
-		Health:           HealthStatus(s.GetHealth()),
+		Health:           HealthStatus(s.Health), // this is later overwritten based on the conditions
 		InstalledVersion: s.InstalledVersion,
 		Stopped:          s.Stopped,
 		ExportMode:       s.ExportMode,
@@ -373,6 +373,9 @@ func convertStatusFromV3beta1(s v3beta1.DoguStatus, annotations map[string]strin
 			status.Conditions = append(status.Conditions, *c)
 		}
 	}
+
+	// we have to do this after the conditions are converted, because that has to ensure their consistency first
+	status.Health = HealthStatus(s.GetHealth())
 
 	return status, nil
 }
