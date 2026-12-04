@@ -376,12 +376,12 @@ func convertStatusFromV3beta1(s v3beta1.DoguStatus, annotations map[string]strin
 
 	// we have to do this after the conditions are converted, because that has to ensure their consistency first
 	status.Health = HealthStatus(s.GetHealth())
-	status.Status = determineStatus(status.Conditions)
+	status.Status = determineStatus(status.Conditions, s.Status)
 
 	return status, nil
 }
 
-func determineStatus(conditions []metav1.Condition) string {
+func determineStatus(conditions []metav1.Condition, v2Status string) string {
 	for _, cond := range conditions {
 		if cond.Type == ConditionReady {
 			switch cond.Reason {
@@ -401,12 +401,10 @@ func determineStatus(conditions []metav1.Condition) string {
 				return DoguStatusChangingExportMode
 			case v3beta1.ReasonSucceeded, "ReconcileSuccess":
 				return DoguStatusInstalled
-			default:
-				return cond.Reason
 			}
 		}
 	}
-	return DoguStatusNotInstalled
+	return v2Status
 }
 
 // clonePtr returns a pointer to a copy of the value v points to, or nil if v is nil. It avoids
