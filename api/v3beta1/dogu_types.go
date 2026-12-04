@@ -438,6 +438,11 @@ func (d *Dogu) SetConditions(c []metav1.Condition) {
 	d.Status.Conditions = c
 }
 
+// IsV3 returns true if the Dogu is using the v3 API version.
+func (d *Dogu) IsV3() bool {
+	return d.Spec.DoguApiVersion == DoguApiVersionV3
+}
+
 // GetSimpleDoguName returns the name of the dogu as a dogu.SimpleName.
 func (d *Dogu) GetSimpleDoguName() cescommons.SimpleName {
 	return cescommons.SimpleName(d.Spec.Name)
@@ -452,6 +457,13 @@ func (d *Dogu) GetSimpleNameVersion() (cescommons.SimpleNameVersion, error) {
 
 	return cescommons.NewSimpleNameVersion(d.GetSimpleDoguName(), version), nil
 }
+
+// GetQualifiedName returns the dogu's dogu.QualifiedName, which consists of the dogu's name and namespace,
+// or an error if any of the two is missing.
+func (d *Dogu) GetQualifiedName() (cescommons.QualifiedName, error) {
+	return cescommons.NewQualifiedName(cescommons.Namespace(d.Spec.DoguNamespace), cescommons.SimpleName(d.Spec.Name))
+}
+
 
 // +kubebuilder:object:root=true
 
