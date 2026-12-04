@@ -140,6 +140,32 @@ func TestDogu_GetQualifiedName(t *testing.T) {
 	})
 }
 
+func TestDoguStatus_GetHealth(t *testing.T) {
+	t.Run("should return unavailable without Healthy Condition", func(t *testing.T) {
+		dogu := newDogu("dogu", "testing", DoguApiVersionV3)
+		health := dogu.Status.GetHealth()
+		assert.Equal(t, UnavailableHealthStatus, health)
+	})
+	t.Run("should return unknown with Healthy Condition Unknown", func(t *testing.T) {
+		dogu := newDogu("dogu", "testing", DoguApiVersionV3)
+		addHealthyCondition(&dogu, metav1.ConditionUnknown)
+		health := dogu.Status.GetHealth()
+		assert.Equal(t, UnknownHealthStatus, health)
+	})
+	t.Run("should return available with Healthy Condition False", func(t *testing.T) {
+		dogu := newDogu("dogu", "testing", DoguApiVersionV3)
+		addHealthyCondition(&dogu, metav1.ConditionFalse)
+		health := dogu.Status.GetHealth()
+		assert.Equal(t, AvailableHealthStatus, health)
+	})
+	t.Run("should return available with Healthy Condition True", func(t *testing.T) {
+		dogu := newDogu("dogu", "testing", DoguApiVersionV3)
+		addHealthyCondition(&dogu, metav1.ConditionTrue)
+		health := dogu.Status.GetHealth()
+		assert.Equal(t, AvailableHealthStatus, health)
+	})
+}
+
 func newDogu(name, namespace string, apiVersion DoguApiVersion) Dogu {
 	return Dogu{
 		ObjectMeta: metav1.ObjectMeta{
@@ -151,4 +177,12 @@ func newDogu(name, namespace string, apiVersion DoguApiVersion) Dogu {
 			DoguApiVersion: apiVersion,
 		},
 	}
+}
+
+func addHealthyCondition(dogu *Dogu, status metav1.ConditionStatus) {
+	dogu.Status.Conditions = append(dogu.Status.Conditions, metav1.Condition{
+		Type:   ConditionHealthy,
+		Reason: "Whatever",
+		Status: status,
+	})
 }
