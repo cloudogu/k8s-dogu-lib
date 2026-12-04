@@ -535,7 +535,7 @@ status:
       `reason`: `ReconciliationEnabled`, `ReconciliationPaused`.
     - `valid` - `False` when the Dogu-CR cannot be processed for functional reasons (independent
       of plain schema validity). `reason`: `SchemaInvalid`, `UnsupportedField`, `VolumeShrink`,
-      `StorageClassImmutable`, `NoUpgradePath`, `ExportModeOnInstall`.
+      `StorageClassImmutable`, `ExportModeOnInstall`.
     - `chartAvailable` - `False` when the Helm chart required for `doguApiVersion: v3` cannot be
       loaded. `reason`: `ChartNotFound`, `DownloadFailed`, `Unauthorized`.
     - `updatePending` - `True` when there is a change to the Dogu-CR that is currently not being
@@ -543,6 +543,14 @@ status:
       `reason`: `Stopped`, `PauseReconciliation`.
     - `schemaValidationSkipped` - reflects `spec.skipSchemaValidation`.
       `reason`: `SchemaValidationEnabled`, `SchemaValidationDisabled`.
+    - `suspended` - `True` while the dogu's HelmRelease is suspended, so changes to the Dogu-CR
+      are not deployed. `reason` while `True`: `DoguStopped`, `ReconciliationPaused`,
+      `PVCResizeInProgress`, `UpgradeInProgress`; `reason` while `False`: `NotSuspended`.
+    - `upgradeValid` - tells whether the requested version change of the dogu is allowed.
+      `reason` while `True`: `UpgradeValid`, `UpgradeValidationSkipped` (dev chart, not
+      validated), `NoVersionChange`; `reason` while `False`: `DowngradeNotAllowed`,
+      `InvalidVersion`, `NoUpgradePath`, `InvalidUpgradeDescriptor`,
+      `UpgradeDescriptorUnavailable`.
 
   The `ready`, `healthy`, and `pauseReconciliation` conditions already existed in `v2` (some with
   different `reason` values); all others are new in `v3beta1`. `kubectl get dogu` shows `ready`,
