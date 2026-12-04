@@ -464,6 +464,20 @@ func (d *Dogu) GetQualifiedName() (cescommons.QualifiedName, error) {
 	return cescommons.NewQualifiedName(cescommons.Namespace(d.Spec.DoguNamespace), cescommons.SimpleName(d.Spec.Name))
 }
 
+func (ds *DoguStatus) GetHealth() HealthStatus {
+	health := UnavailableHealthStatus
+	for _, c := range ds.Conditions {
+		if c.Type == ConditionHealthy {
+			if c.Status == metav1.ConditionUnknown {
+				health = UnknownHealthStatus
+			} else {
+				health = AvailableHealthStatus
+			}
+			break
+		}
+	}
+	return health
+}
 
 // +kubebuilder:object:root=true
 
