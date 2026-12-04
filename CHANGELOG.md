@@ -6,7 +6,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [v3.5.0] - 2026-12-04
+## [v3.6.0] - 2026-12-04
 ### Added
 - [#43] Add `ConditionUpgradeValid` and its reasons
 - [#43] Add `ReasonUpgradeInProgress` for `ConditionSuspended`
@@ -14,6 +14,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - [#43] `ReasonNoUpgradePath` is a reason for `ConditionUpgradeValid` instead of `ConditionValid`
+
+### Removed
+- [#40] Remove the `protectSARE` field again
+
+## [v3.5.0] - 2026-11-30
+### Added
+- [#40] `protectSARE` field to protect ServiceAccountRequests from deletion during uninstallation.
 
 ## [v3.4.0] - 2026-11-26
 ### Added
