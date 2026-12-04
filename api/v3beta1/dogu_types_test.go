@@ -17,11 +17,12 @@ var testDogu = &Dogu{
 		Namespace: "ecosystem",
 	},
 	Spec: DoguSpec{
-		Name:          "namespace/dogu",
-		Version:       "1.2.3-4",
+		Name:          "dogu",
+		DoguNamespace: "namespace",
+		Version:       "1.2.3",
 		UpgradeConfig: UpgradeConfig{},
 	},
-	Status: DoguStatus{Status: ""},
+	Status: DoguStatus{},
 }
 
 func TestDogu_GetObjectMeta(t *testing.T) {
