@@ -376,35 +376,8 @@ func convertStatusFromV3beta1(s v3beta1.DoguStatus, annotations map[string]strin
 
 	// we have to do this after the conditions are converted, because that has to ensure their consistency first
 	status.Health = HealthStatus(s.GetHealth())
-	status.Status = determineStatus(status.Conditions, s.Status)
 
 	return status, nil
-}
-
-func determineStatus(conditions []metav1.Condition, v2Status string) string {
-	for _, cond := range conditions {
-		if cond.Type == ConditionReady {
-			switch cond.Reason {
-			case v3beta1.ReasonInstalling:
-				return DoguStatusInstalling
-			case v3beta1.ReasonUpgrading:
-				return DoguStatusUpgrading
-			case v3beta1.ReasonDeleting:
-				return DoguStatusDeleting
-			case v3beta1.ReasonResizingPVC:
-				return DoguStatusPVCResizing
-			case v3beta1.ReasonStarting:
-				return DoguStatusStarting
-			case v3beta1.ReasonStopping:
-				return DoguStatusStopping
-			case v3beta1.ReasonChangingExportMode:
-				return DoguStatusChangingExportMode
-			case v3beta1.ReasonSucceeded, "ReconcileSuccess":
-				return DoguStatusInstalled
-			}
-		}
-	}
-	return v2Status
 }
 
 // clonePtr returns a pointer to a copy of the value v points to, or nil if v is nil. It avoids
