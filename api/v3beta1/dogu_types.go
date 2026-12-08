@@ -216,7 +216,7 @@ type VolumeStatus struct {
 
 // DoguStatus defines the observed state of a Dogu.
 type DoguStatus struct {
-	// Status represents the state of the Dogu in the ecosystem
+	// Status represents the state of the Dogu in the ecosystem. This is no longer used for V3 dogus.
 	// Deprecated, should be removed at the next major update
 	Status string `json:"status"`
 	// RequeueTime contains time necessary to perform the next requeue
@@ -259,6 +259,8 @@ type DoguStatus struct {
 // These constants are exported for use in other packages
 // nolint:unused
 //
+// Deprecated: Use Status.Status is no longer used for V3 Dogus
+//
 //goland:noinspection GoUnusedConst
 const (
 	DoguStatusNotInstalled       = ""
@@ -272,6 +274,11 @@ const (
 	DoguStatusChangingExportMode = "ChangingExportMode"
 	DoguStatusChangingDataMounts = "ChangeDataMounts"
 )
+
+// DoguStatusV3 is the value Status.Status has vor V3 dogus
+//
+//goland:noinspection GoUnusedConst
+const DoguStatusV3 = "V3-dogu"
 
 // Conditions present in v2 and v3beta1
 const (
