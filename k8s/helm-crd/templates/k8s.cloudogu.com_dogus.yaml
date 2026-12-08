@@ -824,6 +824,11 @@ spec:
                     Deprecated, replaced by volumes and should be removed at the next major update.
                   pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
                   x-kubernetes-int-or-string: true
+                descriptor:
+                  description: |-
+                    Descriptor contains the descriptor of the installed version of a v3 dogu as JSON string.
+                    It is only set for v3 dogus. For v2 dogus, the dogu.json in the local dogu registry remains the source of this information.
+                  type: string
                 exportMode:
                   description: ExportMode shows if the export mode of the dogu is currently active.
                   type: boolean

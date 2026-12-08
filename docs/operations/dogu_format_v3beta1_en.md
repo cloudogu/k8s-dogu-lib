@@ -501,6 +501,17 @@ status:
   `installedVersion`, which reports the dogu chart's version.
 * Example: `"appVersion": "4.2.1"`
 
+### Descriptor
+
+* Data type: string
+* Content: The descriptor of the *installed* version of a v3 dogu as JSON string, e.g. display name,
+  description, applications and configurable keys. The operator derives it from the dogu chart, so it
+  matches the detail response of the Dogu Cloud Center (DCC). It is the serialized form of `doguv3.Dogu`
+  from [dogu-lib](https://github.com/cloudogu/dogu-lib) and can be parsed typed with `doguv3.Parse`.
+  The field is only set for v3 dogus. For v2 dogus, the `dogu.json` in the local dogu registry remains
+  the source of this information.
+* Example: `"descriptor": "{\"Name\":\"redmine\",\"DoguNamespace\":\"official\",\"DisplayName\":\"Redmine\",...}"`
+
 ### StartedAt
 
 * Data type: timestamp

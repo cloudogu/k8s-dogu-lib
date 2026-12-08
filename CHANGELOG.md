@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- [#45] Add `status.descriptor` to v3beta1 dogus, containing the descriptor of the installed version of a v3 dogu as JSON string
 
 ## [v3.6.0] - 2026-12-04
 ### Added

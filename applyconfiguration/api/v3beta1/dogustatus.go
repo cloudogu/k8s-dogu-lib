@@ -24,6 +24,7 @@ type DoguStatusApplyConfiguration struct {
 	Health           *apiv3beta1.HealthStatus             `json:"health,omitempty"`
 	InstalledVersion *string                              `json:"installedVersion,omitempty"`
 	AppVersion       *string                              `json:"appVersion,omitempty"`
+	Descriptor       *string                              `json:"descriptor,omitempty"`
 	Stopped          *bool                                `json:"stopped,omitempty"`
 	ExportMode       *bool                                `json:"exportMode,omitempty"`
 	DataVolumeSize   *resource.Quantity                   `json:"dataVolumeSize,omitempty"`
@@ -90,6 +91,14 @@ func (b *DoguStatusApplyConfiguration) WithInstalledVersion(value string) *DoguS
 // If called multiple times, the AppVersion field is set to the value of the last call.
 func (b *DoguStatusApplyConfiguration) WithAppVersion(value string) *DoguStatusApplyConfiguration {
 	b.AppVersion = &value
+	return b
+}
+
+// WithDescriptor sets the Descriptor field in the declarative configuration to the given value
+// and returns the receiver, so that objects can be built by chaining "With" function invocations.
+// If called multiple times, the Descriptor field is set to the value of the last call.
+func (b *DoguStatusApplyConfiguration) WithDescriptor(value string) *DoguStatusApplyConfiguration {
+	b.Descriptor = &value
 	return b
 }
 

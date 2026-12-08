@@ -25,6 +25,7 @@ const (
 	valuesAnnotationKey               = "k8s.cloudogu.com/v3beta1-values"
 	statusAppVersionAnnotationKey     = "k8s.cloudogu.com/v3beta1-status-appVersion"
 	statusVolumesAnnotationKey        = "k8s.cloudogu.com/v3beta1-status-volumes"
+	statusDescriptorAnnotationKey     = "k8s.cloudogu.com/v3beta1-status-descriptor"
 	mappedValuesAnnotationKey         = "k8s.cloudogu.com/v3beta1-mapped-values"
 	skipSchemaValidationAnnotationKey = "k8s.cloudogu.com/v3beta1-skipped-schema-validation"
 	doguNamespaceDelimiter            = "/"
@@ -297,6 +298,11 @@ func convertStatusToV3beta1(s DoguStatus, srcAnnotations map[string]string, dstA
 		delete(dstAnnotations, statusAppVersionAnnotationKey)
 	}
 
+	if descriptor, foundDescriptor := srcAnnotations[statusDescriptorAnnotationKey]; foundDescriptor {
+		status.Descriptor = descriptor
+		delete(dstAnnotations, statusDescriptorAnnotationKey)
+	}
+
 	if volumeStatus, foundVolumeStatus := srcAnnotations[statusVolumesAnnotationKey]; foundVolumeStatus {
 		err := json.Unmarshal([]byte(volumeStatus), &status.VolumeStatus)
 		if err != nil {
@@ -347,6 +353,10 @@ func convertStatusFromV3beta1(s v3beta1.DoguStatus, annotations map[string]strin
 
 	if s.AppVersion != "" {
 		annotations[statusAppVersionAnnotationKey] = s.AppVersion
+	}
+
+	if s.Descriptor != "" {
+		annotations[statusDescriptorAnnotationKey] = s.Descriptor
 	}
 
 	if s.VolumeStatus != nil && len(s.VolumeStatus) > 0 {
