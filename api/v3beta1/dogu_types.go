@@ -259,7 +259,7 @@ type DoguStatus struct {
 // These constants are exported for use in other packages
 // nolint:unused
 //
-// Deprecated: Use Status.Status is no longer used for V3 Dogus
+// Deprecated: Status.Status is no longer used for V3 Dogus, so these constants are obsolete.
 //
 //goland:noinspection GoUnusedConst
 const (
@@ -275,7 +275,7 @@ const (
 	DoguStatusChangingDataMounts = "ChangeDataMounts"
 )
 
-// DoguStatusV3 is the value Status.Status has vor V3 dogus
+// DoguStatusV3 is the value Status.Status has vor V3 dogus in v3beta1
 //
 //goland:noinspection GoUnusedConst
 const DoguStatusV3 = "V3-dogu"
@@ -445,7 +445,7 @@ func (d *Dogu) SetConditions(c []metav1.Condition) {
 	d.Status.Conditions = c
 }
 
-// IsV3 returns true if the Dogu is using the v3 API version.
+// IsV3 returns true if the Dogu is using the v3 Dogu API version.
 func (d *Dogu) IsV3() bool {
 	return d.Spec.DoguApiVersion == DoguApiVersionV3
 }
