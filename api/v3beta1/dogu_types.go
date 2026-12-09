@@ -471,7 +471,9 @@ func (d *Dogu) GetQualifiedName() (cescommons.QualifiedName, error) {
 	return cescommons.NewQualifiedName(cescommons.Namespace(d.Spec.DoguNamespace), cescommons.SimpleName(d.Spec.Name))
 }
 
-func (ds *DoguStatus) GetHealth() HealthStatus {
+// GetHealthStatus returns the dogu's health status in a way compatible to the Status.Health field of v2 Dogus
+// (i.e. with any of the possible values "unavailable", "available", or "unknown").
+func (ds *DoguStatus) GetHealthStatus() HealthStatus {
 	health := UnavailableHealthStatus
 	for _, c := range ds.Conditions {
 		if c.Type == ConditionHealthy {

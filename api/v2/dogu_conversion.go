@@ -375,7 +375,7 @@ func convertStatusFromV3beta1(s v3beta1.DoguStatus, annotations map[string]strin
 	}
 
 	// we have to do this after the conditions are converted, because that has to ensure their consistency first
-	status.Health = HealthStatus(s.GetHealth())
+	status.Health = HealthStatus(s.GetHealthStatus())
 
 	return status, nil
 }

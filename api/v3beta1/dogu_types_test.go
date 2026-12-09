@@ -140,28 +140,28 @@ func TestDogu_GetQualifiedName(t *testing.T) {
 	})
 }
 
-func TestDoguStatus_GetHealth(t *testing.T) {
+func TestDoguStatus_GetHealthStatus(t *testing.T) {
 	t.Run("should return unavailable without Healthy Condition", func(t *testing.T) {
 		dogu := newDogu("dogu", "testing", DoguApiVersionV3)
-		health := dogu.Status.GetHealth()
+		health := dogu.Status.GetHealthStatus()
 		assert.Equal(t, UnavailableHealthStatus, health)
 	})
 	t.Run("should return unknown with Healthy Condition Unknown", func(t *testing.T) {
 		dogu := newDogu("dogu", "testing", DoguApiVersionV3)
 		addHealthyCondition(&dogu, metav1.ConditionUnknown)
-		health := dogu.Status.GetHealth()
+		health := dogu.Status.GetHealthStatus()
 		assert.Equal(t, UnknownHealthStatus, health)
 	})
 	t.Run("should return available with Healthy Condition False", func(t *testing.T) {
 		dogu := newDogu("dogu", "testing", DoguApiVersionV3)
 		addHealthyCondition(&dogu, metav1.ConditionFalse)
-		health := dogu.Status.GetHealth()
+		health := dogu.Status.GetHealthStatus()
 		assert.Equal(t, AvailableHealthStatus, health)
 	})
 	t.Run("should return available with Healthy Condition True", func(t *testing.T) {
 		dogu := newDogu("dogu", "testing", DoguApiVersionV3)
 		addHealthyCondition(&dogu, metav1.ConditionTrue)
-		health := dogu.Status.GetHealth()
+		health := dogu.Status.GetHealthStatus()
 		assert.Equal(t, AvailableHealthStatus, health)
 	})
 }
