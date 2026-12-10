@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- [#42] `Health` is now derived from Healthy condition for V3 dogus
+- [#42] Add helper functions `IsV3` and `GetQualifiedName`
+- [#42] Add reasons `ReasonValid` and `ReasonRenderFailed` for the valid condition
+- [#43] Add `DoguStatusV3` as fixed value for `Status.Status` for V3 dogus 
+
 ## [v3.6.0] - 2026-12-04
 ### Added
 - [#43] Add `ConditionUpgradeValid` and its reasons
