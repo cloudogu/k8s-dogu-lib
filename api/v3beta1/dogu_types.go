@@ -361,11 +361,13 @@ const (
 	ReasonReconciliationEnabled = "ReconciliationEnabled"
 
 	// Reasons for ConditionValid. They name why the dogu resource cannot be processed.
+	ReasonValid                 = "Valid"
 	ReasonSchemaInvalid         = "SchemaInvalid"
 	ReasonUnsupportedField      = "UnsupportedField"
 	ReasonVolumeShrink          = "VolumeShrink"
 	ReasonStorageClassImmutable = "StorageClassImmutable"
 	ReasonExportModeOnInstall   = "ExportModeOnInstall"
+	ReasonRenderFailed          = "RenderFailed"
 
 	// Reasons for ConditionChartAvailable.
 	ReasonChartNotFound  = "ChartNotFound"
