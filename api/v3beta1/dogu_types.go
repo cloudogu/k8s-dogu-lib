@@ -225,7 +225,7 @@ type DoguStatus struct {
 	// RequeuePhase is the actual phase of the dogu resource used for a currently running async process.
 	// Deprecated, should be removed at next major update
 	RequeuePhase string `json:"requeuePhase"`
-	// StartedAt contains the time of the last restart of the dogu.
+	// StartedAt contains the time of the last restart of the dogu. This is no longer used for V3 dogus.
 	StartedAt metav1.Time `json:"startedAt,omitempty"`
 	// Health describes the health status of the dogu
 	// Deprecated, should be removed at next major update

@@ -323,7 +323,8 @@ func convertStatusToV3beta1(s DoguStatus, srcAnnotations map[string]string, dstA
 	}
 
 	if v3 {
-		status.Health = status.GetHealthStatus()
+		// For V3 dogus, Health is derived from the Healthy condition when converting to v2 and need not be written back
+		status.Health = ""
 	}
 
 	return status, nil
