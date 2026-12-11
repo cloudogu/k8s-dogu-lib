@@ -6,6 +6,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v3.7.0] - 2026-12-11
 ### Changed
 - [#42] `Health` is now derived from Healthy condition for V3 dogus
 - [#42] Add helper functions `IsV3` and `GetQualifiedName`
