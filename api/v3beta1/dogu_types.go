@@ -275,7 +275,7 @@ const (
 	DoguStatusChangingDataMounts = "ChangeDataMounts"
 )
 
-// DoguStatusV3 is the value Status.Status has vor V3 dogus in v3beta1
+// DoguStatusV3 is the value Status.Status has for V3 dogus in v3beta1
 //
 //goland:noinspection GoUnusedConst
 const DoguStatusV3 = "V3-dogu"
