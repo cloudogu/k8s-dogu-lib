@@ -216,7 +216,7 @@ type VolumeStatus struct {
 
 // DoguStatus defines the observed state of a Dogu.
 type DoguStatus struct {
-	// Status represents the state of the Dogu in the ecosystem
+	// Status represents the state of the Dogu in the ecosystem. This is no longer used for V3 dogus.
 	// Deprecated, should be removed at the next major update
 	Status string `json:"status"`
 	// RequeueTime contains time necessary to perform the next requeue
@@ -225,7 +225,7 @@ type DoguStatus struct {
 	// RequeuePhase is the actual phase of the dogu resource used for a currently running async process.
 	// Deprecated, should be removed at next major update
 	RequeuePhase string `json:"requeuePhase"`
-	// StartedAt contains the time of the last restart of the dogu.
+	// StartedAt contains the time of the last restart of the dogu. This is no longer used for V3 dogus.
 	StartedAt metav1.Time `json:"startedAt,omitempty"`
 	// Health describes the health status of the dogu
 	// Deprecated, should be removed at next major update
@@ -259,6 +259,8 @@ type DoguStatus struct {
 // These constants are exported for use in other packages
 // nolint:unused
 //
+// Deprecated: Status.Status is no longer used for V3 Dogus, so these constants are obsolete.
+//
 //goland:noinspection GoUnusedConst
 const (
 	DoguStatusNotInstalled       = ""
@@ -272,6 +274,11 @@ const (
 	DoguStatusChangingExportMode = "ChangingExportMode"
 	DoguStatusChangingDataMounts = "ChangeDataMounts"
 )
+
+// DoguStatusV3 is the value Status.Status has for V3 dogus in v3beta1
+//
+//goland:noinspection GoUnusedConst
+const DoguStatusV3 = "V3-dogu"
 
 // Conditions present in v2 and v3beta1
 const (
@@ -354,11 +361,13 @@ const (
 	ReasonReconciliationEnabled = "ReconciliationEnabled"
 
 	// Reasons for ConditionValid. They name why the dogu resource cannot be processed.
+	ReasonValid                 = "Valid"
 	ReasonSchemaInvalid         = "SchemaInvalid"
 	ReasonUnsupportedField      = "UnsupportedField"
 	ReasonVolumeShrink          = "VolumeShrink"
 	ReasonStorageClassImmutable = "StorageClassImmutable"
 	ReasonExportModeOnInstall   = "ExportModeOnInstall"
+	ReasonRenderFailed          = "RenderFailed"
 
 	// Reasons for ConditionChartAvailable.
 	ReasonChartNotFound  = "ChartNotFound"
@@ -438,6 +447,11 @@ func (d *Dogu) SetConditions(c []metav1.Condition) {
 	d.Status.Conditions = c
 }
 
+// IsV3 returns true if the Dogu is using the v3 Dogu API version.
+func (d *Dogu) IsV3() bool {
+	return d.Spec.DoguApiVersion == DoguApiVersionV3
+}
+
 // GetSimpleDoguName returns the name of the dogu as a dogu.SimpleName.
 func (d *Dogu) GetSimpleDoguName() cescommons.SimpleName {
 	return cescommons.SimpleName(d.Spec.Name)
@@ -451,6 +465,32 @@ func (d *Dogu) GetSimpleNameVersion() (cescommons.SimpleNameVersion, error) {
 	}
 
 	return cescommons.NewSimpleNameVersion(d.GetSimpleDoguName(), version), nil
+}
+
+// GetQualifiedName returns the dogu's dogu.QualifiedName, which consists of the dogu's name and namespace,
+// or an error if any of the two is missing.
+func (d *Dogu) GetQualifiedName() (cescommons.QualifiedName, error) {
+	return cescommons.NewQualifiedName(cescommons.Namespace(d.Spec.DoguNamespace), cescommons.SimpleName(d.Spec.Name))
+}
+
+// GetHealthStatus returns the dogu's health status in a way compatible to the Status.Health field of v2 Dogus
+// (i.e. with any of the possible values "unavailable", "available", or "unknown").
+func (ds *DoguStatus) GetHealthStatus() HealthStatus {
+	health := UnavailableHealthStatus
+	for _, c := range ds.Conditions {
+		if c.Type == ConditionHealthy {
+			switch c.Status {
+			case metav1.ConditionTrue:
+				health = AvailableHealthStatus
+			case metav1.ConditionFalse:
+				health = UnavailableHealthStatus
+			case metav1.ConditionUnknown:
+				health = UnknownHealthStatus
+			}
+			break
+		}
+	}
+	return health
 }
 
 // +kubebuilder:object:root=true

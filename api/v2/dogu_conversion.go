@@ -97,7 +97,7 @@ func (d *Dogu) ConvertTo(dstRaw conversion.Hub) error {
 	}
 
 	var err error
-	dst.Status, err = convertStatusToV3beta1(d.Status, d.Annotations, dst.Annotations)
+	dst.Status, err = convertStatusToV3beta1(d.Status, d.Annotations, dst.Annotations, dst.IsV3())
 
 	return err
 }
@@ -279,7 +279,7 @@ func convertMountsFromV3beta1(mounts []v3beta1.DataMount) []DataMount {
 	return result
 }
 
-func convertStatusToV3beta1(s DoguStatus, srcAnnotations map[string]string, dstAnnotations map[string]string) (v3beta1.DoguStatus, error) {
+func convertStatusToV3beta1(s DoguStatus, srcAnnotations map[string]string, dstAnnotations map[string]string, v3 bool) (v3beta1.DoguStatus, error) {
 	status := v3beta1.DoguStatus{
 		Status:           s.Status,
 		RequeueTime:      s.RequeueTime,
@@ -322,6 +322,11 @@ func convertStatusToV3beta1(s DoguStatus, srcAnnotations map[string]string, dstA
 		}
 	}
 
+	if v3 {
+		// For V3 dogus, Health is derived from the Healthy condition when converting to v2 and need not be written back
+		status.Health = ""
+	}
+
 	return status, nil
 }
 
@@ -331,7 +336,7 @@ func convertStatusFromV3beta1(s v3beta1.DoguStatus, annotations map[string]strin
 		RequeueTime:      s.RequeueTime,
 		RequeuePhase:     s.RequeuePhase,
 		StartedAt:        s.StartedAt,
-		Health:           HealthStatus(s.Health),
+		Health:           HealthStatus(s.Health), // this is later overwritten based on the conditions
 		InstalledVersion: s.InstalledVersion,
 		Stopped:          s.Stopped,
 		ExportMode:       s.ExportMode,
@@ -373,6 +378,9 @@ func convertStatusFromV3beta1(s v3beta1.DoguStatus, annotations map[string]strin
 			status.Conditions = append(status.Conditions, *c)
 		}
 	}
+
+	// we have to do this after the conditions are converted, because that has to ensure their consistency first
+	status.Health = HealthStatus(s.GetHealthStatus())
 
 	return status, nil
 }
