@@ -97,7 +97,7 @@ func (d *Dogu) ConvertTo(dstRaw conversion.Hub) error {
 	}
 
 	var err error
-	dst.Status, err = convertStatusToV3beta1(d.Status, d.Annotations, dst.Annotations)
+	dst.Status, err = convertStatusToV3beta1(d.Status, d.Annotations, dst.Annotations, dst.IsV3())
 
 	return err
 }
@@ -279,7 +279,7 @@ func convertMountsFromV3beta1(mounts []v3beta1.DataMount) []DataMount {
 	return result
 }
 
-func convertStatusToV3beta1(s DoguStatus, srcAnnotations map[string]string, dstAnnotations map[string]string) (v3beta1.DoguStatus, error) {
+func convertStatusToV3beta1(s DoguStatus, srcAnnotations map[string]string, dstAnnotations map[string]string, v3 bool) (v3beta1.DoguStatus, error) {
 	status := v3beta1.DoguStatus{
 		Status:           s.Status,
 		RequeueTime:      s.RequeueTime,
@@ -320,6 +320,10 @@ func convertStatusToV3beta1(s DoguStatus, srcAnnotations map[string]string, dstA
 
 			status.Conditions = append(status.Conditions, *c)
 		}
+	}
+
+	if v3 {
+		status.Health = status.GetHealthStatus()
 	}
 
 	return status, nil

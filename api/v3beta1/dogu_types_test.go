@@ -152,11 +152,11 @@ func TestDoguStatus_GetHealthStatus(t *testing.T) {
 		health := dogu.Status.GetHealthStatus()
 		assert.Equal(t, UnknownHealthStatus, health)
 	})
-	t.Run("should return available with Healthy Condition False", func(t *testing.T) {
+	t.Run("should return unavailable with Healthy Condition False", func(t *testing.T) {
 		dogu := newDogu("dogu", "testing", DoguApiVersionV3)
 		addHealthyCondition(&dogu, metav1.ConditionFalse)
 		health := dogu.Status.GetHealthStatus()
-		assert.Equal(t, AvailableHealthStatus, health)
+		assert.Equal(t, UnavailableHealthStatus, health)
 	})
 	t.Run("should return available with Healthy Condition True", func(t *testing.T) {
 		dogu := newDogu("dogu", "testing", DoguApiVersionV3)

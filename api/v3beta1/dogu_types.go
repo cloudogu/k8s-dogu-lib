@@ -479,10 +479,13 @@ func (ds *DoguStatus) GetHealthStatus() HealthStatus {
 	health := UnavailableHealthStatus
 	for _, c := range ds.Conditions {
 		if c.Type == ConditionHealthy {
-			if c.Status == metav1.ConditionUnknown {
-				health = UnknownHealthStatus
-			} else {
+			switch c.Status {
+			case metav1.ConditionTrue:
 				health = AvailableHealthStatus
+			case metav1.ConditionFalse:
+				health = UnavailableHealthStatus
+			case metav1.ConditionUnknown:
+				health = UnknownHealthStatus
 			}
 			break
 		}
