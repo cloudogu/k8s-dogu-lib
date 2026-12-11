@@ -234,6 +234,9 @@ type DoguStatus struct {
 	InstalledVersion string `json:"installedVersion,omitempty"`
 	// AppVersion of the dogu chart (e.g. 4.2.1)
 	AppVersion string `json:"appVersion,omitempty"`
+	// Descriptor contains the descriptor of the installed version of a v3 dogu as JSON string.
+	// It is only set for v3 dogus. For v2 dogus, the dogu.json in the local dogu registry remains the source of this information.
+	Descriptor string `json:"descriptor,omitempty"`
 	// Stopped shows if the dogu has been stopped or not.
 	Stopped bool `json:"stopped,omitempty"`
 	// ExportMode shows if the export mode of the dogu is currently active.
