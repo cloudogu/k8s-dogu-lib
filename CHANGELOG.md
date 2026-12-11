@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v3.8.0] - 2026-12-11
+### Added
+- [#45] Add `status.descriptor` to v3beta1 dogus, containing the descriptor of the installed version of a v3 dogu as JSON string
+
 ## [v3.7.0] - 2026-12-11
 ### Changed
 - [#42] `Health` is now derived from Healthy condition for V3 dogus
