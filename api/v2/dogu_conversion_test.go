@@ -82,7 +82,7 @@ func newFullV2TestDogu() *Dogu {
 				{
 					Type:               ConditionReady,
 					Status:             metav1.ConditionTrue,
-					Reason:             "Ok",
+					Reason:             "ReconcileSuccess",
 					Message:            "fine",
 					LastTransitionTime: metav1.NewTime(time.Date(2024, 1, 2, 3, 4, 5, 0, time.UTC)),
 				},
@@ -209,6 +209,7 @@ func TestDogu_ConvertFrom_ConvertTo_V3RoundTripIsLossless(t *testing.T) {
 	marshal, err := json.Marshal(hub.Status.VolumeStatus)
 	require.NoError(t, err)
 	assert.Equal(t, string(marshal), v2View.Annotations[statusVolumesAnnotationKey])
+	assert.Equal(t, HealthStatus("unavailable"), v2View.Status.Health)
 
 	var restoredHub v3beta1.Dogu
 	require.NoError(t, v2View.ConvertTo(&restoredHub))
